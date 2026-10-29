@@ -1,24 +1,48 @@
 import { useState } from 'react';
 import {
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity
 } from 'react-native';
+import { supabase } from '../lib/supabase';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
-    // TODO: wire up real authentication
-    console.log('Logging in with', email, password);
-  };
+  const handleLogin = async () => {
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+  setLoading(false);
+
+  if (error) {
+    Alert.alert('Login failed', error.message);
+  }
+};
+
+  const handleSignUp = async () => {
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+    setLoading(false);
+
+    if (error) {
+      Alert.alert('Sign up failed', error.message);
+    } else {
+      Alert.alert('Check your email for confirmation');
+    }
+    };
 
   const handleGuest = () => {
-    // TODO: navigate to main app in guest mode
     console.log('Continue as guest');
   };
 
@@ -28,7 +52,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Text style={styles.title}>Concierge</Text>
-      <Text style={styles.subtitle}>Plan your next outing</Text>
+      <Text style={styles.subtitle}>Enjoy your day</Text>
 
       <TextInput
         style={styles.input}
