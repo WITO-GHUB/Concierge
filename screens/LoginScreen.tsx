@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity
-} from 'react-native';
-import { supabase } from '../lib/supabase';
+  TouchableOpacity,
+} from "react-native";
+import { supabase } from "../lib/supabase";
 
 export default function LoginScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
@@ -20,39 +21,41 @@ export default function LoginScreen() {
       email,
       password,
     });
-  setLoading(false);
-
-  if (error) {
-    Alert.alert('Login failed', error.message);
-  }
-};
-
-  const handleSignUp = async () => {
-    setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
     setLoading(false);
 
     if (error) {
-      Alert.alert('Sign up failed', error.message);
+      Alert.alert("Login failed", error.message);
     } else {
-      Alert.alert('Check your email for confirmation');
+      Alert.alert("Logged in", "Login succeeded.");
     }
-    };
+  };
+
+  const handleSignUp = async () => {
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({ email, password });
+    setLoading(false);
+
+    if (error) {
+      Alert.alert("Sign up failed", error.message);
+    } else {
+      Alert.alert(
+        "Check your email",
+        "Confirm your email to finish signing up.",
+      );
+    }
+  };
 
   const handleGuest = () => {
-    console.log('Continue as guest');
+    console.log("Continuing as guest");
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <Text style={styles.title}>Concierge</Text>
-      <Text style={styles.subtitle}>Enjoy your day</Text>
+      <Text style={styles.subtitle}>Plan your next outing</Text>
 
       <TextInput
         style={styles.input}
@@ -73,8 +76,22 @@ export default function LoginScreen() {
         secureTextEntry
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Log In</Text>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleLogin}
+        disabled={loading}
+      >
+        <Text style={styles.buttonText}>
+          {loading ? "Loading..." : "Log In"}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.secondaryButton}
+        onPress={handleSignUp}
+        disabled={loading}
+      >
+        <Text style={styles.secondaryButtonText}>Sign Up</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={handleGuest}>
@@ -87,46 +104,51 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: 24,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
+    color: "#666",
+    textAlign: "center",
     marginBottom: 32,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
     borderRadius: 8,
     padding: 14,
     marginBottom: 16,
     fontSize: 16,
   },
   button: {
-    backgroundColor: '#000',
+    backgroundColor: "#000",
     borderRadius: 8,
     padding: 16,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 8,
   },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  secondaryButton: {
+    borderWidth: 1,
+    borderColor: "#000",
+    borderRadius: 8,
+    padding: 16,
+    alignItems: "center",
+    marginTop: 12,
   },
+  secondaryButtonText: { color: "#000", fontSize: 16, fontWeight: "600" },
   guestText: {
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 20,
-    color: '#666',
-    textDecorationLine: 'underline',
+    color: "#666",
+    textDecorationLine: "underline",
   },
 });
