@@ -1,20 +1,29 @@
+// useState enables memory
 import { useState } from "react";
+
+// React version of HTML tags
 import {
   Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
+  Text, // <p>
+  TextInput, // <input>
+  TouchableOpacity, // tappable <button>
 } from "react-native";
+
+// Navigation to other screens
+
+// Supabase client (database), authorization calls utilize this
 import { supabase } from "../lib/supabase";
 
+// What appears on the screen
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // true while waiting on Supabase authentication
 
+  // Runs when Login is tapped, async pauses until Supabase authenticates
   const handleLogin = async () => {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({
@@ -24,12 +33,13 @@ export default function LoginScreen() {
     setLoading(false);
 
     if (error) {
-      Alert.alert("Login failed", error.message);
+      Alert.alert("Login failed", error.message); // Invalid login credentials
     } else {
-      Alert.alert("Logged in", "Login succeeded.");
+      Alert.alert("Logged in", "Login succeeded."); // TEMPORARY
     }
   };
 
+  // Runs when sign up is selected
   const handleSignUp = async () => {
     setLoading(true);
     const { error } = await supabase.auth.signUp({ email, password });
@@ -45,6 +55,7 @@ export default function LoginScreen() {
     }
   };
 
+  // Guest override, skips Supabase authentication
   const handleGuest = () => {
     console.log("Continuing as guest");
   };
@@ -101,10 +112,11 @@ export default function LoginScreen() {
   );
 }
 
+// STYLES | React native version of CSS
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: "center",
+    flex: 1, // Fills the entire screen
+    justifyContent: "center", // Center children vertically
     paddingHorizontal: 24,
     backgroundColor: "#fff",
   },
@@ -129,14 +141,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
+    // Filled black "Log in" button
     backgroundColor: "#000",
     borderRadius: 8,
     padding: 16,
-    alignItems: "center",
+    alignItems: "center", // Center text horizontally
     marginTop: 8,
   },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   secondaryButton: {
+    // Outlined "Sign up" button
     borderWidth: 1,
     borderColor: "#000",
     borderRadius: 8,
